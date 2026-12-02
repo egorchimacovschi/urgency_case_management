@@ -57,7 +57,7 @@ If no output file is given, results are printed to the terminal.
 | `SHOW_INCIDENT <id>` | Prints an incident's priority, description and status |
 | `SHOW_INTERVENTIONS` | Lists all interventions in the order they started |
 
-Operations that cannot be carried out (unknown id, nothing to dispatch, nothing to undo, …) print `INVALID OPERATION! ERROR 404`. Unrecognised commands are ignored.
+Operations that cannot be carried out (unknown id, nothing to dispatch, nothing to undo, etc.) print `INVALID OPERATION! ERROR 404`. Unrecognised commands are ignored.
 
 An incident goes through three statuses: `queued` → `intervened` → `solved`.
 
@@ -159,4 +159,5 @@ make clean
 
 ## Repository Details
 Description: Emergency call dispatch system in C, built with linked lists, queues and a stack. Prioritizes incidents, assigns units and supports undo.
+
 Topics: c, data-structures, linked-list, queue, stack, priority-queue, simulation, emergency-dispatch, makefile, command-line
