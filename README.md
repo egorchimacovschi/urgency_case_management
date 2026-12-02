@@ -1,20 +1,50 @@
 # Urgency Case Management
 
-A **112 emergency call management system** written in C. It keeps track of incidents, response units and interventions, and decides which unit goes to which incident, always serving the highest-priority case first.
+## Description
+
+A 112 emergency call management system written in C. It keeps track of incidents, response units and interventions, and decides which unit goes to which incident, always serving the highest-priority case first.
 
 Everything is built from scratch on top of classic data structures (linked lists, queues, a stack) with no external libraries.
 
-**Tech:** C · GCC · Make
+## Features
 
-## ✨ Features
-
-- Register incidents with a priority (`high`, `medium`, `low`) and a free-text description
+- Register incidents with a priority (high, medium, low) and a free-text description
 - Dispatch the first available response unit to the most urgent waiting incident
 - Mark incidents as solved and release their unit
-- **Undo** the last dispatch, restoring both the incident and the unit
+- Undo the last dispatch, restoring both the incident and the unit
 - Query the state of any unit, any incident, or the full intervention history
 
-## 📟 Commands
+## Build and Run
+
+Requirements:
+
+- gcc
+- make
+
+Build and run:
+
+```bash
+git clone https://github.com/egorchimacovschi/urgency_case_management.git
+cd urgency_case_management
+
+make build                               # compiles to ./urgency_cases
+make run                                 # runs examples/sample.in
+
+./urgency_cases <input_file> [output_file]
+```
+
+If no output file is given, results are printed to the terminal.
+
+## Input Format
+
+```
+<number of units>
+<unit id> <unit type>        (one line per unit)
+<number of commands>
+<command>                    (one line per command)
+```
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
@@ -31,58 +61,7 @@ Operations that cannot be carried out (unknown id, nothing to dispatch, nothing 
 
 An incident goes through three statuses: `queued` → `intervened` → `solved`.
 
-## 🧱 Data structures
-
-| Structure | Used for |
-| --- | --- |
-| Array of structs | Response units (id, type, availability) |
-| Circular doubly linked list with sentinel | All incidents |
-| Circular doubly linked list with sentinel | All interventions, in start order |
-| 3 FIFO queues (high / medium / low) | Waiting incidents, one queue per priority |
-| FIFO queue | Units that are currently available |
-| Stack | Intervention history, used by `UNDO_LAST_DISPATCH` |
-
-`ADD_INCIDENT` and `DISPATCH` run in constant time: the sentinel gives O(1) appends to the lists, and queue and stack operations only touch their ends.
-
-## 🚀 Getting started
-
-### Requirements
-
-- `gcc`
-- `make`
-
-### Build and run
-
-```bash
-git clone https://github.com/egorchimacovschi/urgency-case-management.git
-cd urgency-case-management
-
-make build                               # compiles to ./urgency_cases
-make run                                 # runs examples/sample.in
-
-./urgency_cases <input_file> [output_file]
-```
-
-If no output file is given, results are printed to the terminal.
-
-### Run the tests
-
-```bash
-make test     # runs every case in tests/input and compares with tests/expected
-make asan     # same, built with AddressSanitizer + UBSan (also reports leaks)
-make clean
-```
-
-## 📥 Input format
-
-```
-<number of units>
-<unit id> <unit type>        (one line per unit)
-<number of commands>
-<command>                    (one line per command)
-```
-
-### Example
+## Example
 
 `examples/sample.in`
 
@@ -117,35 +96,72 @@ Number of available units: 3
 
 Incident 1 (high) is dispatched first, then incident 2 (medium). Incident 1 is then solved, which frees unit 1. `UNDO_LAST_DISPATCH` cancels the most recent dispatch, so incident 2 goes back to the front of its queue (it is `queued` again) and unit 2 becomes available, leaving all three units free.
 
-## 📁 Project structure
+## Project Structure
 
 ```
-urgency-case-management/
+urgency_case_management/
 ├── src/
 │   ├── main.c            # entry point: argument handling and program flow
-│   ├── functions.c       # initialisation, queues, stack and command handlers
-│   ├── functions.h       # function declarations
-│   └── lists_queues.h    # data structure definitions
+│   ├── system.c          # system initialisation and cleanup
+│   ├── system.h
+│   ├── queue.c           # priority queues and availability queue
+│   ├── queue.h
+│   ├── stack.c           # intervention history stack
+│   ├── stack.h
+│   ├── commands.c        # command dispatch and handlers
+│   ├── commands.h
+│   └── structs.h         # data structure definitions
 ├── tests/
 │   ├── input/            # test cases
 │   ├── expected/         # expected output of each test case
 │   └── run_tests.sh      # compares actual and expected output
 ├── examples/
 │   └── sample.in
-└── Makefile
+├── .gitignore
+├── LICENSE
+├── Makefile
+└── README.md
 ```
 
-## 🧩 Implementation notes
+## Data Structures
 
-- **Sentinel nodes.** Both circular lists use a dummy node, so inserting or removing never has to special-case an empty list or the head.
-- **Priority handling.** `DISPATCH` looks at the `high` queue first, then `medium`, then `low`, and pairs the chosen incident with the unit at the front of the availability queue.
-- **`UNDO_LAST_DISPATCH`.** This was the trickiest operation. The stack can contain interventions that have already been solved in the meantime, so it pops and skips those until it finds an active one. That intervention is removed from the list, its incident returns to the front of its queue, and its unit goes back to the availability queue. If no active intervention is left, it reports an error.
+| Structure | Used for |
+| --- | --- |
+| Array of structs | Response units (id, type, availability) |
+| Circular doubly linked list with sentinel | All incidents |
+| Circular doubly linked list with sentinel | All interventions, in start order |
+| 3 FIFO queues (high / medium / low) | Waiting incidents, one queue per priority |
+| FIFO queue | Units that are currently available |
+| Stack | Intervention history, used by `UNDO_LAST_DISPATCH` |
 
-## ⚠️ Limitations
+`ADD_INCIDENT` and `DISPATCH` run in constant time: the sentinel gives O(1) appends to the lists, and queue and stack operations only touch their ends.
+
+## Implementation Notes
+
+- Sentinel nodes. Both circular lists use a dummy node, so inserting or removing never has to special-case an empty list or the head.
+- Priority handling. `DISPATCH` looks at the `high` queue first, then `medium`, then `low`, and pairs the chosen incident with the unit at the front of the availability queue.
+- `UNDO_LAST_DISPATCH`. This was the trickiest operation. The stack can contain interventions that have already been solved in the meantime, so it pops and skips those until it finds an active one. That intervention is removed from the list, its incident returns to the front of its queue, and its unit goes back to the availability queue. If no active intervention is left, it reports an error.
+
+## Limitations
 
 - Incident descriptions are read into a fixed buffer, so they are limited to roughly 95 characters.
 - Priorities must be exactly `low`, `medium` or `high`.
 
-## ✍️ Author
+## Tests
 
-Written by [Egor Chimacovschi](https://github.com/egorchimacovschi).
+```bash
+make test     # runs every case in tests/input and compares with tests/expected
+make clean
+```
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
+
+## Author
+
+[Egor Chimacovschi](https://github.com/egorchimacovschi)
+
+## Repository Details
+Description: Emergency call dispatch system in C, built with linked lists, queues and a stack. Prioritizes incidents, assigns units and supports undo.
+Topics: c, data-structures, linked-list, queue, stack, priority-queue, simulation, emergency-dispatch, makefile, command-line
