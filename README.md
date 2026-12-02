@@ -154,10 +154,6 @@ make test     # runs every case in tests/input and compares with tests/expected
 make clean
 ```
 
-## License
-
-This project is licensed under the MIT License. See `LICENSE` for details.
-
 ## Author
 
 [Egor Chimacovschi](https://github.com/egorchimacovschi)
