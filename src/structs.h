@@ -1,9 +1,9 @@
 /*
- * lists_queues.h - Data structures: units, incidents, interventions, queues and the stack
+ * structs.h - Data structures: units, incidents, interventions, queues and the stack
  */
 
-#ifndef LISTS_H
-#define LISTS_H
+#ifndef STRUCTS_H
+#define STRUCTS_H
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,32 +15,29 @@ struct Unit {
     int availability;
 };
 
-struct Incident{
+struct Incident {
     int id;
     char priority[7];
     char *description;
     char status[11];
 };
 
-
-struct Intervention{
+struct Intervention {
     struct Incident *incident;
     struct Unit *unit;
 };
 
-
-typedef struct IncidentNode{
+typedef struct IncidentNode {
     struct Incident incident;
     struct IncidentNode *next;
     struct IncidentNode *prev;
 } IncidentNode, *IncidentList;
 
-typedef struct InterventionNode{
+typedef struct InterventionNode {
     struct Intervention intervention;
     struct InterventionNode *next;
     struct InterventionNode *prev;
 } InterventionNode, *InterventionList;
-
 
 typedef struct QueueNode {
     IncidentNode *data;
@@ -51,29 +48,26 @@ typedef struct Queue_Incident {
     QueueNode *front, *rear;
 } Queue_Incident;
 
-
 typedef struct UnitQueueNode {
     struct Unit *unit;
     struct UnitQueueNode *next;
 } UnitQueueNode;
 
-typedef struct Queue_Unit{
+typedef struct Queue_Unit {
     UnitQueueNode *front, *rear;
     int length;
 } Queue_Unit;
 
-
-typedef struct StackNode{
+typedef struct StackNode {
     InterventionNode *data;
     struct StackNode *next;
 } StackNode;
 
-typedef struct Stack_Intervention{
+typedef struct Stack_Intervention {
     StackNode *top;
 } Stack_Intervention;
 
-
-struct system{
+struct system {
     struct Unit *units;
     int num_Units;
 

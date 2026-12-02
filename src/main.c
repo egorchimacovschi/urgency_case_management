@@ -5,7 +5,10 @@
  * Results go to stdout when no output file is given.
  */
 
-#include "functions.h"
+#include "commands.h"
+#include "queue.h"
+#include "stack.h"
+#include "system.h"
 
 int main(int argc, char *argv[])
 {
