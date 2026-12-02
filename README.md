@@ -118,7 +118,6 @@ urgency_case_management/
 ├── examples/
 │   └── sample.in
 ├── .gitignore
-├── LICENSE
 ├── Makefile
 └── README.md
 ```
