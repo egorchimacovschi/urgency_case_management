@@ -1,0 +1,11 @@
+# Compiled binary and objects
+urgency_cases
+*.o
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
