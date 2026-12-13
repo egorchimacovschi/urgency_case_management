@@ -156,8 +156,3 @@ make clean
 ## Author
 
 [Egor Chimacovschi](https://github.com/egorchimacovschi)
-
-## Repository Details
-Description: Emergency call dispatch system in C, built with linked lists, queues and a stack. Prioritizes incidents, assigns units and supports undo.
-
-Topics: c, data-structures, linked-list, queue, stack, priority-queue, simulation, emergency-dispatch, makefile, command-line
